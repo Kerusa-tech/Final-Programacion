@@ -72,15 +72,18 @@ int usuario_logueado_id = -1;
 int usuario_logueado_rol = -1;
 
 // ============================================================================
-// DECLARACIONES PREVIAS DE FUNCIONES
+// DECLARACIONES PREVIAS DE FUNCIONES (PROTOTIPOS)
 // ============================================================================
 
 void guardar_generos();
 void guardar_usuarios();
+void guardar_contenido();
+void guardar_visualizaciones();
 void cargar_generos();
 void cargar_usuarios();
 void cargar_contenido();
 void cargar_visualizaciones();
+void inicializar_datos_por_defecto();
 
 // ============================================================================
 // FUNCIONES AUXILIARES
