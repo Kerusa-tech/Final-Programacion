@@ -19,7 +19,7 @@
 #define ARCHIVO_CONTENIDO "contenido.dat"
 #define ARCHIVO_VISUALIZACIONES "visualizaciones.dat"
 
-// Estructura para Géneros
+// Estructura para Generos
 typedef struct {
     int id;
     char nombre[MAX_STRING];
@@ -31,15 +31,15 @@ typedef struct {
     int id;
     char email[MAX_STRING];
     char contrasena[MAX_STRING];
-    int rol; // 1 = Administrador, 0 = Usuario Común
+    int rol; // 1 = Administrador, 0 = Usuario Comun
     int activo;
 } Usuario;
 
-// Estructura para Contenido (Películas y Series)
+// Estructura para Contenido (Peliculas y Series)
 typedef struct {
     int id;
     char titulo[MAX_STRING];
-    int año;
+    int anio;
     int id_genero;
     char sinopsis[MAX_SINOPSIS];
     int duracion; // en minutos
@@ -53,7 +53,7 @@ typedef struct {
     int id_contenido;
     int dia;
     int mes;
-    int año;
+    int anio;
     int calificacion; // 1-10
 } Visualizacion;
 
@@ -148,6 +148,32 @@ char* obtener_nombre_genero(int id_genero) {
         }
     }
     return "Desconocido";
+}
+
+void inicializar_datos_por_defecto() {
+    // Crear usuario admin por defecto
+    if (cant_usuarios == 0) {
+        usuarios[0].id = 1;
+        strcpy(usuarios[0].email, "admin@plataforma.com");
+        strcpy(usuarios[0].contrasena, "admin123");
+        usuarios[0].rol = 1; // Administrador
+        usuarios[0].activo = 1;
+        cant_usuarios = 1;
+        guardar_usuarios();
+    }
+    
+    // Crear generos por defecto
+    if (cant_generos == 0) {
+        const char *generos_default[] = {"Accion", "Drama", "Comedia", "Terror", "Ciencia Ficcion"};
+        
+        for (int i = 0; i < 5; i++) {
+            generos[i].id = i + 1;
+            strcpy(generos[i].nombre, generos_default[i]);
+            generos[i].activo = 1;
+        }
+        cant_generos = 5;
+        guardar_generos();
+    }
 }
 
 // ============================================================================
@@ -247,6 +273,7 @@ void cargar_todos_los_datos() {
     cargar_usuarios();
     cargar_contenido();
     cargar_visualizaciones();
+    inicializar_datos_por_defecto();
 }
 
 void guardar_todos_los_datos() {
@@ -257,7 +284,7 @@ void guardar_todos_los_datos() {
 }
 
 // ============================================================================
-// FUNCIONES DE AUTENTICACIÓN
+// FUNCIONES DE AUTENTICACION
 // ============================================================================
 
 void login() {
@@ -271,7 +298,7 @@ void login() {
     fgets(email, MAX_STRING, stdin);
     email[strcspn(email, "\n")] = 0;
     
-    printf("Contraseña: ");
+    printf("Contrasena: ");
     fgets(contrasena, MAX_STRING, stdin);
     contrasena[strcspn(contrasena, "\n")] = 0;
     
@@ -281,13 +308,13 @@ void login() {
             usuarios[i].activo) {
             usuario_logueado_id = usuarios[i].id;
             usuario_logueado_rol = usuarios[i].rol;
-            printf("\n¡Login exitoso! Bienvenido.\n");
+            printf("\n!Login exitoso! Bienvenido.\n");
             pausar();
             return;
         }
     }
     
-    printf("\nEmail o contraseña incorrectos.\n");
+    printf("\nEmail o contrasena incorrectos.\n");
     pausar();
 }
 
@@ -296,7 +323,7 @@ void registrarse() {
     printf("========== REGISTRO DE NUEVO USUARIO ==========\n");
     
     if (cant_usuarios >= MAX_USUARIOS) {
-        printf("No hay espacio para más usuarios.\n");
+        printf("No hay espacio para mas usuarios.\n");
         pausar();
         return;
     }
@@ -309,23 +336,23 @@ void registrarse() {
     email[strcspn(email, "\n")] = 0;
     
     if (!validar_email(email)) {
-        printf("Email inválido.\n");
+        printf("Email invalido.\n");
         pausar();
         return;
     }
     
     if (email_existe(email)) {
-        printf("El email ya está registrado.\n");
+        printf("El email ya esta registrado.\n");
         pausar();
         return;
     }
     
-    printf("Contraseña: ");
+    printf("Contrasena: ");
     fgets(contrasena, MAX_STRING, stdin);
     contrasena[strcspn(contrasena, "\n")] = 0;
     
     if (strlen(contrasena) < 4) {
-        printf("La contraseña debe tener al menos 4 caracteres.\n");
+        printf("La contrasena debe tener al menos 4 caracteres.\n");
         pausar();
         return;
     }
@@ -333,38 +360,38 @@ void registrarse() {
     usuarios[cant_usuarios].id = cant_usuarios + 1;
     strcpy(usuarios[cant_usuarios].email, email);
     strcpy(usuarios[cant_usuarios].contrasena, contrasena);
-    usuarios[cant_usuarios].rol = 0; // Usuario común
+    usuarios[cant_usuarios].rol = 0; // Usuario comun
     usuarios[cant_usuarios].activo = 1;
     
     cant_usuarios++;
     guardar_usuarios();
     
-    printf("\n¡Registro exitoso! Ya puedes iniciar sesión.\n");
+    printf("\n!Registro exitoso! Ya puedes iniciar sesion.\n");
     pausar();
 }
 
 // ============================================================================
-// FUNCIONES DE ADMINISTRADOR - GÉNEROS
+// FUNCIONES DE ADMINISTRADOR - GENEROS
 // ============================================================================
 
 void agregar_genero() {
     limpiar_pantalla();
-    printf("========== AGREGAR GÉNERO ==========\n");
+    printf("========== AGREGAR GENERO ==========\n");
     
     if (cant_generos >= MAX_GENEROS) {
-        printf("No hay espacio para más géneros.\n");
+        printf("No hay espacio para mas generos.\n");
         pausar();
         return;
     }
     
     char nombre[MAX_STRING];
-    printf("Nombre del género: ");
+    printf("Nombre del genero: ");
     fgets(nombre, MAX_STRING, stdin);
     nombre[strcspn(nombre, "\n")] = 0;
     
     for (int i = 0; i < cant_generos; i++) {
         if (strcmp(generos[i].nombre, nombre) == 0 && generos[i].activo) {
-            printf("Este género ya existe.\n");
+            printf("Este genero ya existe.\n");
             pausar();
             return;
         }
@@ -376,13 +403,13 @@ void agregar_genero() {
     
     cant_generos++;
     guardar_generos();
-    printf("¡Género agregado exitosamente!\n");
+    printf("!Genero agregado exitosamente!\n");
     pausar();
 }
 
 void listar_generos() {
     limpiar_pantalla();
-    printf("========== LISTA DE GÉNEROS ==========\n\n");
+    printf("========== LISTA DE GENEROS ==========\n\n");
     
     int encontrado = 0;
     for (int i = 0; i < cant_generos; i++) {
@@ -393,18 +420,18 @@ void listar_generos() {
     }
     
     if (!encontrado) {
-        printf("No hay géneros registrados.\n");
+        printf("No hay generos registrados.\n");
     }
     pausar();
 }
 
 void modificar_genero() {
     limpiar_pantalla();
-    printf("========== MODIFICAR GÉNERO ==========\n");
+    printf("========== MODIFICAR GENERO ==========\n");
     
     listar_generos();
     
-    printf("ID del género a modificar: ");
+    printf("ID del genero a modificar: ");
     int id;
     scanf("%d", &id);
     getchar();
@@ -418,23 +445,23 @@ void modificar_genero() {
             
             strcpy(generos[i].nombre, nombre);
             guardar_generos();
-            printf("¡Género modificado exitosamente!\n");
+            printf("!Genero modificado exitosamente!\n");
             pausar();
             return;
         }
     }
     
-    printf("Género no encontrado.\n");
+    printf("Genero no encontrado.\n");
     pausar();
 }
 
 void eliminar_genero() {
     limpiar_pantalla();
-    printf("========== ELIMINAR GÉNERO ==========\n");
+    printf("========== ELIMINAR GENERO ==========\n");
     
     listar_generos();
     
-    printf("ID del género a eliminar: ");
+    printf("ID del genero a eliminar: ");
     int id;
     scanf("%d", &id);
     getchar();
@@ -442,32 +469,32 @@ void eliminar_genero() {
     for (int i = 0; i < cant_generos; i++) {
         if (generos[i].id == id && generos[i].activo) {
             if (genero_tiene_contenido(id)) {
-                printf("No se puede eliminar este género porque tiene contenido asociado.\n");
+                printf("No se puede eliminar este genero porque tiene contenido asociado.\n");
                 pausar();
                 return;
             }
             generos[i].activo = 0;
             guardar_generos();
-            printf("¡Género eliminado exitosamente!\n");
+            printf("!Genero eliminado exitosamente!\n");
             pausar();
             return;
         }
     }
     
-    printf("Género no encontrado.\n");
+    printf("Genero no encontrado.\n");
     pausar();
 }
 
 void menu_generos() {
     while (1) {
         limpiar_pantalla();
-        printf("========== GESTIÓN DE GÉNEROS ==========\n\n");
-        printf("1. Agregar Género\n");
-        printf("2. Listar Géneros\n");
-        printf("3. Modificar Género\n");
-        printf("4. Eliminar Género\n");
+        printf("========== GESTION DE GENEROS ==========\n\n");
+        printf("1. Agregar Genero\n");
+        printf("2. Listar Generos\n");
+        printf("3. Modificar Genero\n");
+        printf("4. Eliminar Genero\n");
         printf("5. Volver\n");
-        printf("Elige una opción: ");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -489,7 +516,7 @@ void menu_generos() {
             case 5:
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
@@ -504,37 +531,37 @@ void agregar_contenido() {
     printf("========== AGREGAR CONTENIDO ==========\n");
     
     if (cant_contenido >= MAX_CONTENIDO) {
-        printf("No hay espacio para más contenido.\n");
+        printf("No hay espacio para mas contenido.\n");
         pausar();
         return;
     }
     
     char titulo[MAX_STRING];
-    printf("Título: ");
+    printf("Titulo: ");
     fgets(titulo, MAX_STRING, stdin);
     titulo[strcspn(titulo, "\n")] = 0;
     
     if (titulo_existe(titulo)) {
-        printf("Este título ya existe.\n");
+        printf("Este titulo ya existe.\n");
         pausar();
         return;
     }
     
-    printf("Año: ");
-    int año;
-    scanf("%d", &año);
+    printf("Anio: ");
+    int anio;
+    scanf("%d", &anio);
     getchar();
     
-    printf("Géneros disponibles:\n");
+    printf("Generos disponibles:\n");
     listar_generos();
     
-    printf("ID del Género: ");
+    printf("ID del Genero: ");
     int id_genero;
     scanf("%d", &id_genero);
     getchar();
     
     if (!genero_existe_y_activo(id_genero)) {
-        printf("Género inválido.\n");
+        printf("Genero invalido.\n");
         pausar();
         return;
     }
@@ -544,20 +571,20 @@ void agregar_contenido() {
     fgets(sinopsis, MAX_SINOPSIS, stdin);
     sinopsis[strcspn(sinopsis, "\n")] = 0;
     
-    printf("Duración (minutos, 40-300): ");
+    printf("Duracion (minutos, 40-300): ");
     int duracion;
     scanf("%d", &duracion);
     getchar();
     
     if (duracion < 40 || duracion > 300) {
-        printf("La duración debe estar entre 40 y 300 minutos.\n");
+        printf("La duracion debe estar entre 40 y 300 minutos.\n");
         pausar();
         return;
     }
     
     contenido[cant_contenido].id = cant_contenido + 1;
     strcpy(contenido[cant_contenido].titulo, titulo);
-    contenido[cant_contenido].año = año;
+    contenido[cant_contenido].anio = anio;
     contenido[cant_contenido].id_genero = id_genero;
     strcpy(contenido[cant_contenido].sinopsis, sinopsis);
     contenido[cant_contenido].duracion = duracion;
@@ -565,7 +592,7 @@ void agregar_contenido() {
     
     cant_contenido++;
     guardar_contenido();
-    printf("¡Contenido agregado exitosamente!\n");
+    printf("!Contenido agregado exitosamente!\n");
     pausar();
 }
 
@@ -576,8 +603,8 @@ void listar_contenido() {
     int encontrado = 0;
     for (int i = 0; i < cant_contenido; i++) {
         if (contenido[i].activo) {
-            printf("ID: %d | Título: %s | Año: %d | Género: %s | Duración: %d min\n", 
-                   contenido[i].id, contenido[i].titulo, contenido[i].año,
+            printf("ID: %d | Titulo: %s | Anio: %d | Genero: %s | Duracion: %d min\n", 
+                   contenido[i].id, contenido[i].titulo, contenido[i].anio,
                    obtener_nombre_genero(contenido[i].id_genero), contenido[i].duracion);
             printf("Sinopsis: %s\n\n", contenido[i].sinopsis);
             encontrado = 1;
@@ -603,7 +630,7 @@ void modificar_contenido() {
     
     for (int i = 0; i < cant_contenido; i++) {
         if (contenido[i].id == id && contenido[i].activo) {
-            printf("Nuevo título (Enter para no cambiar): ");
+            printf("Nuevo titulo (Enter para no cambiar): ");
             char titulo[MAX_STRING];
             fgets(titulo, MAX_STRING, stdin);
             if (strlen(titulo) > 1) {
@@ -611,15 +638,15 @@ void modificar_contenido() {
                 strcpy(contenido[i].titulo, titulo);
             }
             
-            printf("Nuevo año (0 para no cambiar): ");
-            int año;
-            scanf("%d", &año);
+            printf("Nuevo anio (0 para no cambiar): ");
+            int anio;
+            scanf("%d", &anio);
             getchar();
-            if (año != 0) {
-                contenido[i].año = año;
+            if (anio != 0) {
+                contenido[i].anio = anio;
             }
             
-            printf("Nueva duración en minutos (0 para no cambiar): ");
+            printf("Nueva duracion en minutos (0 para no cambiar): ");
             int duracion;
             scanf("%d", &duracion);
             getchar();
@@ -627,12 +654,12 @@ void modificar_contenido() {
                 if (duracion >= 40 && duracion <= 300) {
                     contenido[i].duracion = duracion;
                 } else {
-                    printf("Duración inválida.\n");
+                    printf("Duracion invalida.\n");
                 }
             }
             
             guardar_contenido();
-            printf("¡Contenido modificado exitosamente!\n");
+            printf("!Contenido modificado exitosamente!\n");
             pausar();
             return;
         }
@@ -657,7 +684,7 @@ void eliminar_contenido() {
         if (contenido[i].id == id && contenido[i].activo) {
             contenido[i].activo = 0;
             guardar_contenido();
-            printf("¡Contenido eliminado exitosamente!\n");
+            printf("!Contenido eliminado exitosamente!\n");
             pausar();
             return;
         }
@@ -670,13 +697,13 @@ void eliminar_contenido() {
 void menu_contenido() {
     while (1) {
         limpiar_pantalla();
-        printf("========== GESTIÓN DE CONTENIDO ==========\n\n");
+        printf("========== GESTION DE CONTENIDO ==========\n\n");
         printf("1. Agregar Contenido\n");
         printf("2. Listar Contenido\n");
         printf("3. Modificar Contenido\n");
         printf("4. Eliminar Contenido\n");
         printf("5. Volver\n");
-        printf("Elige una opción: ");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -698,7 +725,7 @@ void menu_contenido() {
             case 5:
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
@@ -749,9 +776,9 @@ void cambiar_rol_usuario() {
             if (rol == 0 || rol == 1) {
                 usuarios[i].rol = rol;
                 guardar_usuarios();
-                printf("¡Rol modificado exitosamente!\n");
+                printf("!Rol modificado exitosamente!\n");
             } else {
-                printf("Rol inválido.\n");
+                printf("Rol invalido.\n");
             }
             pausar();
             return;
@@ -777,7 +804,7 @@ void eliminar_usuario() {
         if (usuarios[i].id == id && usuarios[i].activo) {
             usuarios[i].activo = 0;
             guardar_usuarios();
-            printf("¡Usuario eliminado exitosamente!\n");
+            printf("!Usuario eliminado exitosamente!\n");
             pausar();
             return;
         }
@@ -790,12 +817,12 @@ void eliminar_usuario() {
 void menu_usuarios() {
     while (1) {
         limpiar_pantalla();
-        printf("========== GESTIÓN DE USUARIOS ==========\n\n");
+        printf("========== GESTION DE USUARIOS ==========\n\n");
         printf("1. Listar Usuarios\n");
         printf("2. Cambiar Rol de Usuario\n");
         printf("3. Eliminar Usuario\n");
         printf("4. Volver\n");
-        printf("Elige una opción: ");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -814,25 +841,25 @@ void menu_usuarios() {
             case 4:
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
 }
 
 // ============================================================================
-// MENÚ DE ADMINISTRADOR
+// MENU DE ADMINISTRADOR
 // ============================================================================
 
 void menu_administrador() {
     while (1) {
         limpiar_pantalla();
-        printf("========== MENÚ ADMINISTRADOR ==========\n\n");
-        printf("1. Gestionar Géneros\n");
+        printf("========== MENU ADMINISTRADOR ==========\n\n");
+        printf("1. Gestionar Generos\n");
         printf("2. Gestionar Contenido\n");
         printf("3. Gestionar Usuarios\n");
-        printf("4. Cerrar Sesión\n");
-        printf("Elige una opción: ");
+        printf("4. Cerrar Sesion\n");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -853,34 +880,34 @@ void menu_administrador() {
                 usuario_logueado_rol = -1;
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
 }
 
 // ============================================================================
-// FUNCIONES DE USUARIO COMÚN - BÚSQUEDA
+// FUNCIONES DE USUARIO COMUN - BUSQUEDA
 // ============================================================================
 
 void buscar_contenido_por_titulo() {
     limpiar_pantalla();
-    printf("========== BUSCAR CONTENIDO POR TÍTULO ==========\n");
+    printf("========== BUSCAR CONTENIDO POR TITULO ==========\n");
     
     char titulo_buscar[MAX_STRING];
-    printf("Ingrese el título a buscar: ");
+    printf("Ingrese el titulo a buscar: ");
     fgets(titulo_buscar, MAX_STRING, stdin);
     titulo_buscar[strcspn(titulo_buscar, "\n")] = 0;
     
     limpiar_pantalla();
-    printf("========== RESULTADOS DE BÚSQUEDA ==========\n\n");
+    printf("========== RESULTADOS DE BUSQUEDA ==========\n\n");
     
     int encontrado = 0;
     for (int i = 0; i < cant_contenido; i++) {
         if (contenido[i].activo && strstr(contenido[i].titulo, titulo_buscar) != NULL) {
-            printf("ID: %d | Título: %s\n", contenido[i].id, contenido[i].titulo);
-            printf("Año: %d | Género: %s | Duración: %d min\n",
-                   contenido[i].año, obtener_nombre_genero(contenido[i].id_genero), contenido[i].duracion);
+            printf("ID: %d | Titulo: %s\n", contenido[i].id, contenido[i].titulo);
+            printf("Anio: %d | Genero: %s | Duracion: %d min\n",
+                   contenido[i].anio, obtener_nombre_genero(contenido[i].id_genero), contenido[i].duracion);
             printf("Sinopsis: %s\n\n", contenido[i].sinopsis);
             encontrado = 1;
         }
@@ -894,42 +921,42 @@ void buscar_contenido_por_titulo() {
 
 void buscar_contenido_por_genero() {
     limpiar_pantalla();
-    printf("========== BUSCAR CONTENIDO POR GÉNERO ==========\n");
+    printf("========== BUSCAR CONTENIDO POR GENERO ==========\n");
     
-    printf("Géneros disponibles:\n");
+    printf("Generos disponibles:\n");
     for (int i = 0; i < cant_generos; i++) {
         if (generos[i].activo) {
             printf("ID: %d | Nombre: %s\n", generos[i].id, generos[i].nombre);
         }
     }
     
-    printf("\nID del género: ");
+    printf("\nID del genero: ");
     int id_genero;
     scanf("%d", &id_genero);
     getchar();
     
     if (!genero_existe_y_activo(id_genero)) {
-        printf("Género no válido.\n");
+        printf("Genero no valido.\n");
         pausar();
         return;
     }
     
     limpiar_pantalla();
-    printf("========== CONTENIDO POR GÉNERO ==========\n\n");
+    printf("========== CONTENIDO POR GENERO ==========\n\n");
     
     int encontrado = 0;
     for (int i = 0; i < cant_contenido; i++) {
         if (contenido[i].activo && contenido[i].id_genero == id_genero) {
-            printf("ID: %d | Título: %s\n", contenido[i].id, contenido[i].titulo);
-            printf("Año: %d | Duración: %d min\n",
-                   contenido[i].año, contenido[i].duracion);
+            printf("ID: %d | Titulo: %s\n", contenido[i].id, contenido[i].titulo);
+            printf("Anio: %d | Duracion: %d min\n",
+                   contenido[i].anio, contenido[i].duracion);
             printf("Sinopsis: %s\n\n", contenido[i].sinopsis);
             encontrado = 1;
         }
     }
     
     if (!encontrado) {
-        printf("No hay contenido en este género.\n");
+        printf("No hay contenido en este genero.\n");
     }
     pausar();
 }
@@ -938,11 +965,11 @@ void menu_buscar_contenido() {
     while (1) {
         limpiar_pantalla();
         printf("========== BUSCAR CONTENIDO ==========\n\n");
-        printf("1. Buscar por Título\n");
-        printf("2. Buscar por Género\n");
+        printf("1. Buscar por Titulo\n");
+        printf("2. Buscar por Genero\n");
         printf("3. Ver Todo el Contenido\n");
         printf("4. Volver\n");
-        printf("Elige una opción: ");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -961,19 +988,19 @@ void menu_buscar_contenido() {
             case 4:
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
 }
 
 // ============================================================================
-// FUNCIONES DE USUARIO COMÚN - VISUALIZACIONES
+// FUNCIONES DE USUARIO COMUN - VISUALIZACIONES
 // ============================================================================
 
 void registrar_visualizacion() {
     limpiar_pantalla();
-    printf("========== REGISTRAR VISUALIZACIÓN ==========\n");
+    printf("========== REGISTRAR VISUALIZACION ==========\n");
     
     printf("Contenido disponible:\n");
     listar_contenido();
@@ -992,12 +1019,12 @@ void registrar_visualizacion() {
     }
     
     if (!contenido_valido) {
-        printf("Contenido no válido.\n");
+        printf("Contenido no valido.\n");
         pausar();
         return;
     }
     
-    printf("Día (1-31): ");
+    printf("Dia (1-31): ");
     int dia;
     scanf("%d", &dia);
     
@@ -1005,40 +1032,40 @@ void registrar_visualizacion() {
     int mes;
     scanf("%d", &mes);
     
-    printf("Año (ej: 2026): ");
-    int año;
-    scanf("%d", &año);
+    printf("Anio (ej: 2026): ");
+    int anio;
+    scanf("%d", &anio);
     
-    printf("Calificación (1-10): ");
+    printf("Calificacion (1-10): ");
     int calificacion;
     scanf("%d", &calificacion);
     getchar();
     
     if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || calificacion < 1 || calificacion > 10) {
-        printf("Datos inválidos.\n");
+        printf("Datos invalidos.\n");
         pausar();
         return;
     }
     
-    // Buscar si ya existe visualización del mismo contenido en la misma fecha
+    // Buscar si ya existe visualizacion del mismo contenido en la misma fecha
     for (int i = 0; i < cant_visualizaciones; i++) {
         if (visualizaciones[i].id_usuario == usuario_logueado_id &&
             visualizaciones[i].id_contenido == id_contenido &&
             visualizaciones[i].dia == dia &&
             visualizaciones[i].mes == mes &&
-            visualizaciones[i].año == año) {
-            // Actualizar calificación
+            visualizaciones[i].anio == anio) {
+            // Actualizar calificacion
             visualizaciones[i].calificacion = calificacion;
             guardar_visualizaciones();
-            printf("¡Visualización actualizada exitosamente!\n");
+            printf("!Visualizacion actualizada exitosamente!\n");
             pausar();
             return;
         }
     }
     
-    // Agregar nueva visualización
+    // Agregar nueva visualizacion
     if (cant_visualizaciones >= MAX_VISUALIZACIONES) {
-        printf("No hay espacio para más visualizaciones.\n");
+        printf("No hay espacio para mas visualizaciones.\n");
         pausar();
         return;
     }
@@ -1048,12 +1075,12 @@ void registrar_visualizacion() {
     visualizaciones[cant_visualizaciones].id_contenido = id_contenido;
     visualizaciones[cant_visualizaciones].dia = dia;
     visualizaciones[cant_visualizaciones].mes = mes;
-    visualizaciones[cant_visualizaciones].año = año;
+    visualizaciones[cant_visualizaciones].anio = anio;
     visualizaciones[cant_visualizaciones].calificacion = calificacion;
     
     cant_visualizaciones++;
     guardar_visualizaciones();
-    printf("¡Visualización registrada exitosamente!\n");
+    printf("!Visualizacion registrada exitosamente!\n");
     pausar();
 }
 
@@ -1064,12 +1091,12 @@ void ver_historial() {
     int encontrado = 0;
     for (int i = 0; i < cant_visualizaciones; i++) {
         if (visualizaciones[i].id_usuario == usuario_logueado_id) {
-            // Buscar el título del contenido
+            // Buscar el titulo del contenido
             for (int j = 0; j < cant_contenido; j++) {
                 if (contenido[j].id == visualizaciones[i].id_contenido) {
                     printf("Contenido: %s\n", contenido[j].titulo);
-                    printf("Fecha: %d/%d/%d | Calificación: %d/10\n",
-                           visualizaciones[i].dia, visualizaciones[i].mes, visualizaciones[i].año,
+                    printf("Fecha: %d/%d/%d | Calificacion: %d/10\n",
+                           visualizaciones[i].dia, visualizaciones[i].mes, visualizaciones[i].anio,
                            visualizaciones[i].calificacion);
                     printf("---\n\n");
                     encontrado = 1;
@@ -1086,7 +1113,7 @@ void ver_historial() {
 }
 
 // ============================================================================
-// FUNCIONES DE USUARIO COMÚN - REPORTES
+// FUNCIONES DE USUARIO COMUN - REPORTES
 // ============================================================================
 
 void ver_contenido_mejor_calificado() {
@@ -1105,7 +1132,7 @@ void ver_contenido_mejor_calificado() {
         contenido_count[i] = 0;
     }
     
-    // Calcular calificación promedio por contenido
+    // Calcular calificacion promedio por contenido
     for (int i = 0; i < cant_visualizaciones; i++) {
         int id_contenido = visualizaciones[i].id_contenido;
         int encontrado = 0;
@@ -1127,7 +1154,7 @@ void ver_contenido_mejor_calificado() {
         }
     }
     
-    // Mostrar contenido ordenado por calificación (burbuja simple)
+    // Mostrar contenido ordenado por calificacion (burbuja simple)
     for (int i = 0; i < total_contenidos; i++) {
         for (int j = i + 1; j < total_contenidos; j++) {
             float cal_i = contenido_calificaciones[i] / contenido_count[i];
@@ -1158,7 +1185,7 @@ void ver_contenido_mejor_calificado() {
             for (int j = 0; j < cant_contenido; j++) {
                 if (contenido[j].id == contenido_ids[i] && contenido[j].activo) {
                     float promedio = contenido_calificaciones[i] / contenido_count[i];
-                    printf("%d. %s - Calificación promedio: %.2f/10 (%d visualizaciones)\n",
+                    printf("%d. %s - Calificacion promedio: %.2f/10 (%d visualizaciones)\n",
                            i + 1, contenido[j].titulo, promedio, contenido_count[i]);
                     break;
                 }
@@ -1171,13 +1198,13 @@ void ver_contenido_mejor_calificado() {
 void menu_usuario_comun() {
     while (1) {
         limpiar_pantalla();
-        printf("========== MENÚ USUARIO COMÚN ==========\n\n");
+        printf("========== MENU USUARIO COMUN ==========\n\n");
         printf("1. Buscar Contenido\n");
-        printf("2. Registrar Visualización\n");
+        printf("2. Registrar Visualizacion\n");
         printf("3. Ver Mi Historial\n");
         printf("4. Ver Contenido Mejor Calificado\n");
-        printf("5. Cerrar Sesión\n");
-        printf("Elige una opción: ");
+        printf("5. Cerrar Sesion\n");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -1201,14 +1228,14 @@ void menu_usuario_comun() {
                 usuario_logueado_rol = -1;
                 return;
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
 }
 
 // ============================================================================
-// MENÚ PRINCIPAL
+// MENU PRINCIPAL
 // ============================================================================
 
 void menu_principal() {
@@ -1218,7 +1245,7 @@ void menu_principal() {
         printf("1. Login\n");
         printf("2. Registrarse\n");
         printf("3. Salir\n");
-        printf("Elige una opción: ");
+        printf("Elige una opcion: ");
         
         int opcion;
         scanf("%d", &opcion);
@@ -1236,10 +1263,10 @@ void menu_principal() {
                 break;
             case 3:
                 guardar_todos_los_datos();
-                printf("¡Hasta luego!\n");
+                printf("!Hasta luego!\n");
                 exit(0);
             default:
-                printf("Opción inválida.\n");
+                printf("Opcion invalida.\n");
                 pausar();
         }
     }
@@ -1253,7 +1280,7 @@ int main() {
     cargar_todos_los_datos();
     menu_principal();
     
-    // Menú según el rol del usuario
+    // Menu segun el rol del usuario
     if (usuario_logueado_rol == 1) {
         menu_administrador();
     } else {
