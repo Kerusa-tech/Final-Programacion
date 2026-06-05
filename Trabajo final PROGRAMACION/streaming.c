@@ -72,6 +72,17 @@ int usuario_logueado_id = -1;
 int usuario_logueado_rol = -1;
 
 // ============================================================================
+// DECLARACIONES PREVIAS DE FUNCIONES
+// ============================================================================
+
+void guardar_generos();
+void guardar_usuarios();
+void cargar_generos();
+void cargar_usuarios();
+void cargar_contenido();
+void cargar_visualizaciones();
+
+// ============================================================================
 // FUNCIONES AUXILIARES
 // ============================================================================
 
@@ -148,32 +159,6 @@ char* obtener_nombre_genero(int id_genero) {
         }
     }
     return "Desconocido";
-}
-
-void inicializar_datos_por_defecto() {
-    // Crear usuario admin por defecto
-    if (cant_usuarios == 0) {
-        usuarios[0].id = 1;
-        strcpy(usuarios[0].email, "admin@plataforma.com");
-        strcpy(usuarios[0].contrasena, "admin123");
-        usuarios[0].rol = 1; // Administrador
-        usuarios[0].activo = 1;
-        cant_usuarios = 1;
-        guardar_usuarios();
-    }
-    
-    // Crear generos por defecto
-    if (cant_generos == 0) {
-        const char *generos_default[] = {"Accion", "Drama", "Comedia", "Terror", "Ciencia Ficcion"};
-        
-        for (int i = 0; i < 5; i++) {
-            generos[i].id = i + 1;
-            strcpy(generos[i].nombre, generos_default[i]);
-            generos[i].activo = 1;
-        }
-        cant_generos = 5;
-        guardar_generos();
-    }
 }
 
 // ============================================================================
@@ -266,6 +251,32 @@ void cargar_visualizaciones() {
     fread(&cant_visualizaciones, sizeof(int), 1, archivo);
     fread(visualizaciones, sizeof(Visualizacion), cant_visualizaciones, archivo);
     fclose(archivo);
+}
+
+void inicializar_datos_por_defecto() {
+    // Crear usuario admin por defecto
+    if (cant_usuarios == 0) {
+        usuarios[0].id = 1;
+        strcpy(usuarios[0].email, "admin@plataforma.com");
+        strcpy(usuarios[0].contrasena, "admin123");
+        usuarios[0].rol = 1; // Administrador
+        usuarios[0].activo = 1;
+        cant_usuarios = 1;
+        guardar_usuarios();
+    }
+    
+    // Crear generos por defecto
+    if (cant_generos == 0) {
+        const char *generos_default[] = {"Accion", "Drama", "Comedia", "Terror", "Ciencia Ficcion"};
+        
+        for (int i = 0; i < 5; i++) {
+            generos[i].id = i + 1;
+            strcpy(generos[i].nombre, generos_default[i]);
+            generos[i].activo = 1;
+        }
+        cant_generos = 5;
+        guardar_generos();
+    }
 }
 
 void cargar_todos_los_datos() {
