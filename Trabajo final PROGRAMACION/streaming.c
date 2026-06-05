@@ -860,6 +860,354 @@ void menu_administrador() {
 }
 
 // ============================================================================
+// FUNCIONES DE USUARIO COMÚN - BÚSQUEDA
+// ============================================================================
+
+void buscar_contenido_por_titulo() {
+    limpiar_pantalla();
+    printf("========== BUSCAR CONTENIDO POR TÍTULO ==========\n");
+    
+    char titulo_buscar[MAX_STRING];
+    printf("Ingrese el título a buscar: ");
+    fgets(titulo_buscar, MAX_STRING, stdin);
+    titulo_buscar[strcspn(titulo_buscar, "\n")] = 0;
+    
+    limpiar_pantalla();
+    printf("========== RESULTADOS DE BÚSQUEDA ==========\n\n");
+    
+    int encontrado = 0;
+    for (int i = 0; i < cant_contenido; i++) {
+        if (contenido[i].activo && strstr(contenido[i].titulo, titulo_buscar) != NULL) {
+            printf("ID: %d | Título: %s\n", contenido[i].id, contenido[i].titulo);
+            printf("Año: %d | Género: %s | Duración: %d min\n",
+                   contenido[i].año, obtener_nombre_genero(contenido[i].id_genero), contenido[i].duracion);
+            printf("Sinopsis: %s\n\n", contenido[i].sinopsis);
+            encontrado = 1;
+        }
+    }
+    
+    if (!encontrado) {
+        printf("No se encontraron resultados.\n");
+    }
+    pausar();
+}
+
+void buscar_contenido_por_genero() {
+    limpiar_pantalla();
+    printf("========== BUSCAR CONTENIDO POR GÉNERO ==========\n");
+    
+    printf("Géneros disponibles:\n");
+    for (int i = 0; i < cant_generos; i++) {
+        if (generos[i].activo) {
+            printf("ID: %d | Nombre: %s\n", generos[i].id, generos[i].nombre);
+        }
+    }
+    
+    printf("\nID del género: ");
+    int id_genero;
+    scanf("%d", &id_genero);
+    getchar();
+    
+    if (!genero_existe_y_activo(id_genero)) {
+        printf("Género no válido.\n");
+        pausar();
+        return;
+    }
+    
+    limpiar_pantalla();
+    printf("========== CONTENIDO POR GÉNERO ==========\n\n");
+    
+    int encontrado = 0;
+    for (int i = 0; i < cant_contenido; i++) {
+        if (contenido[i].activo && contenido[i].id_genero == id_genero) {
+            printf("ID: %d | Título: %s\n", contenido[i].id, contenido[i].titulo);
+            printf("Año: %d | Duración: %d min\n",
+                   contenido[i].año, contenido[i].duracion);
+            printf("Sinopsis: %s\n\n", contenido[i].sinopsis);
+            encontrado = 1;
+        }
+    }
+    
+    if (!encontrado) {
+        printf("No hay contenido en este género.\n");
+    }
+    pausar();
+}
+
+void menu_buscar_contenido() {
+    while (1) {
+        limpiar_pantalla();
+        printf("========== BUSCAR CONTENIDO ==========\n\n");
+        printf("1. Buscar por Título\n");
+        printf("2. Buscar por Género\n");
+        printf("3. Ver Todo el Contenido\n");
+        printf("4. Volver\n");
+        printf("Elige una opción: ");
+        
+        int opcion;
+        scanf("%d", &opcion);
+        getchar();
+        
+        switch (opcion) {
+            case 1:
+                buscar_contenido_por_titulo();
+                break;
+            case 2:
+                buscar_contenido_por_genero();
+                break;
+            case 3:
+                listar_contenido();
+                break;
+            case 4:
+                return;
+            default:
+                printf("Opción inválida.\n");
+                pausar();
+        }
+    }
+}
+
+// ============================================================================
+// FUNCIONES DE USUARIO COMÚN - VISUALIZACIONES
+// ============================================================================
+
+void registrar_visualizacion() {
+    limpiar_pantalla();
+    printf("========== REGISTRAR VISUALIZACIÓN ==========\n");
+    
+    printf("Contenido disponible:\n");
+    listar_contenido();
+    
+    printf("ID del contenido: ");
+    int id_contenido;
+    scanf("%d", &id_contenido);
+    getchar();
+    
+    int contenido_valido = 0;
+    for (int i = 0; i < cant_contenido; i++) {
+        if (contenido[i].id == id_contenido && contenido[i].activo) {
+            contenido_valido = 1;
+            break;
+        }
+    }
+    
+    if (!contenido_valido) {
+        printf("Contenido no válido.\n");
+        pausar();
+        return;
+    }
+    
+    printf("Día (1-31): ");
+    int dia;
+    scanf("%d", &dia);
+    
+    printf("Mes (1-12): ");
+    int mes;
+    scanf("%d", &mes);
+    
+    printf("Año (ej: 2026): ");
+    int año;
+    scanf("%d", &año);
+    
+    printf("Calificación (1-10): ");
+    int calificacion;
+    scanf("%d", &calificacion);
+    getchar();
+    
+    if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || calificacion < 1 || calificacion > 10) {
+        printf("Datos inválidos.\n");
+        pausar();
+        return;
+    }
+    
+    // Buscar si ya existe visualización del mismo contenido en la misma fecha
+    for (int i = 0; i < cant_visualizaciones; i++) {
+        if (visualizaciones[i].id_usuario == usuario_logueado_id &&
+            visualizaciones[i].id_contenido == id_contenido &&
+            visualizaciones[i].dia == dia &&
+            visualizaciones[i].mes == mes &&
+            visualizaciones[i].año == año) {
+            // Actualizar calificación
+            visualizaciones[i].calificacion = calificacion;
+            guardar_visualizaciones();
+            printf("¡Visualización actualizada exitosamente!\n");
+            pausar();
+            return;
+        }
+    }
+    
+    // Agregar nueva visualización
+    if (cant_visualizaciones >= MAX_VISUALIZACIONES) {
+        printf("No hay espacio para más visualizaciones.\n");
+        pausar();
+        return;
+    }
+    
+    visualizaciones[cant_visualizaciones].id = cant_visualizaciones + 1;
+    visualizaciones[cant_visualizaciones].id_usuario = usuario_logueado_id;
+    visualizaciones[cant_visualizaciones].id_contenido = id_contenido;
+    visualizaciones[cant_visualizaciones].dia = dia;
+    visualizaciones[cant_visualizaciones].mes = mes;
+    visualizaciones[cant_visualizaciones].año = año;
+    visualizaciones[cant_visualizaciones].calificacion = calificacion;
+    
+    cant_visualizaciones++;
+    guardar_visualizaciones();
+    printf("¡Visualización registrada exitosamente!\n");
+    pausar();
+}
+
+void ver_historial() {
+    limpiar_pantalla();
+    printf("========== MI HISTORIAL DE VISUALIZACIONES ==========\n\n");
+    
+    int encontrado = 0;
+    for (int i = 0; i < cant_visualizaciones; i++) {
+        if (visualizaciones[i].id_usuario == usuario_logueado_id) {
+            // Buscar el título del contenido
+            for (int j = 0; j < cant_contenido; j++) {
+                if (contenido[j].id == visualizaciones[i].id_contenido) {
+                    printf("Contenido: %s\n", contenido[j].titulo);
+                    printf("Fecha: %d/%d/%d | Calificación: %d/10\n",
+                           visualizaciones[i].dia, visualizaciones[i].mes, visualizaciones[i].año,
+                           visualizaciones[i].calificacion);
+                    printf("---\n\n");
+                    encontrado = 1;
+                    break;
+                }
+            }
+        }
+    }
+    
+    if (!encontrado) {
+        printf("No tienes visualizaciones registradas.\n");
+    }
+    pausar();
+}
+
+// ============================================================================
+// FUNCIONES DE USUARIO COMÚN - REPORTES
+// ============================================================================
+
+void ver_contenido_mejor_calificado() {
+    limpiar_pantalla();
+    printf("========== CONTENIDO MEJOR CALIFICADO ==========\n\n");
+    
+    int contenido_ids[MAX_CONTENIDO];
+    float contenido_calificaciones[MAX_CONTENIDO];
+    int contenido_count[MAX_CONTENIDO];
+    int total_contenidos = 0;
+    
+    // Inicializar
+    for (int i = 0; i < cant_contenido; i++) {
+        contenido_ids[i] = -1;
+        contenido_calificaciones[i] = 0;
+        contenido_count[i] = 0;
+    }
+    
+    // Calcular calificación promedio por contenido
+    for (int i = 0; i < cant_visualizaciones; i++) {
+        int id_contenido = visualizaciones[i].id_contenido;
+        int encontrado = 0;
+        
+        for (int j = 0; j < total_contenidos; j++) {
+            if (contenido_ids[j] == id_contenido) {
+                contenido_calificaciones[j] += visualizaciones[i].calificacion;
+                contenido_count[j]++;
+                encontrado = 1;
+                break;
+            }
+        }
+        
+        if (!encontrado && total_contenidos < cant_contenido) {
+            contenido_ids[total_contenidos] = id_contenido;
+            contenido_calificaciones[total_contenidos] = visualizaciones[i].calificacion;
+            contenido_count[total_contenidos] = 1;
+            total_contenidos++;
+        }
+    }
+    
+    // Mostrar contenido ordenado por calificación (burbuja simple)
+    for (int i = 0; i < total_contenidos; i++) {
+        for (int j = i + 1; j < total_contenidos; j++) {
+            float cal_i = contenido_calificaciones[i] / contenido_count[i];
+            float cal_j = contenido_calificaciones[j] / contenido_count[j];
+            
+            if (cal_i < cal_j) {
+                // Intercambiar
+                int temp_id = contenido_ids[i];
+                float temp_cal = contenido_calificaciones[i];
+                int temp_count = contenido_count[i];
+                
+                contenido_ids[i] = contenido_ids[j];
+                contenido_calificaciones[i] = contenido_calificaciones[j];
+                contenido_count[i] = contenido_count[j];
+                
+                contenido_ids[j] = temp_id;
+                contenido_calificaciones[j] = temp_cal;
+                contenido_count[j] = temp_count;
+            }
+        }
+    }
+    
+    // Mostrar resultados
+    if (total_contenidos == 0) {
+        printf("No hay visualizaciones registradas.\n");
+    } else {
+        for (int i = 0; i < total_contenidos && i < 10; i++) {
+            for (int j = 0; j < cant_contenido; j++) {
+                if (contenido[j].id == contenido_ids[i] && contenido[j].activo) {
+                    float promedio = contenido_calificaciones[i] / contenido_count[i];
+                    printf("%d. %s - Calificación promedio: %.2f/10 (%d visualizaciones)\n",
+                           i + 1, contenido[j].titulo, promedio, contenido_count[i]);
+                    break;
+                }
+            }
+        }
+    }
+    pausar();
+}
+
+void menu_usuario_comun() {
+    while (1) {
+        limpiar_pantalla();
+        printf("========== MENÚ USUARIO COMÚN ==========\n\n");
+        printf("1. Buscar Contenido\n");
+        printf("2. Registrar Visualización\n");
+        printf("3. Ver Mi Historial\n");
+        printf("4. Ver Contenido Mejor Calificado\n");
+        printf("5. Cerrar Sesión\n");
+        printf("Elige una opción: ");
+        
+        int opcion;
+        scanf("%d", &opcion);
+        getchar();
+        
+        switch (opcion) {
+            case 1:
+                menu_buscar_contenido();
+                break;
+            case 2:
+                registrar_visualizacion();
+                break;
+            case 3:
+                ver_historial();
+                break;
+            case 4:
+                ver_contenido_mejor_calificado();
+                break;
+            case 5:
+                usuario_logueado_id = -1;
+                usuario_logueado_rol = -1;
+                return;
+            default:
+                printf("Opción inválida.\n");
+                pausar();
+        }
+    }
+}
+
+// ============================================================================
 // MENÚ PRINCIPAL
 // ============================================================================
 
@@ -909,10 +1257,7 @@ int main() {
     if (usuario_logueado_rol == 1) {
         menu_administrador();
     } else {
-        // Aquí irá el menú del usuario común
-        limpiar_pantalla();
-        printf("Menú de usuario común - En desarrollo\n");
-        pausar();
+        menu_usuario_comun();
     }
     
     guardar_todos_los_datos();
